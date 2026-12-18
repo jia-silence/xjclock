@@ -27,7 +27,7 @@ import unicodedata
 from dataclasses import dataclass, field
 from datetime import date, datetime, time as dtime, timedelta, timezone, tzinfo
 
-VERSION = "3.2.0"
+VERSION = "3.3.0"
 
 # 5 rows x 3 columns seven-segment glyphs ('█' filled block, ' ' empty)
 GLYPHS: dict[str, tuple[str, str, str, str, str]] = {

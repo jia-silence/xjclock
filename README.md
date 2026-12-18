@@ -4,7 +4,38 @@
 
 只用 Python 标准库（Python 3.9+），Windows、Linux、macOS 都能跑。界面默认英文。
 
-## 运行
+## 安装（任意目录运行 + 打开 PowerShell 自动显示）
+
+需要 Python 3.9+（终端里 `python` 或 `py -3` 至少有一个能运行），不需要管理员权限。
+
+在 PowerShell 里进入本文件夹：
+
+```powershell
+.\install.cmd                # 安装全局命令 XJCLOCK（不自动启动）
+.\install.cmd -AutoStart     # 安装全局命令 + 打开交互式 PowerShell 时自动显示时钟
+```
+
+安装脚本会：
+
+- 把 `XJCLOCK.py`、`XJCLOCK.cmd` 复制到 `%LOCALAPPDATA%\Programs\XJCLOCK`；
+- 把这个目录加入**用户 PATH**（不改系统 PATH）；重开终端后，在任意目录输入 `XJCLOCK` 或 `xjclock --HELP` 都能运行；
+- 加 `-AutoStart` 时，在当前用户的 PowerShell 配置文件里写入带 `>>> XJCLOCK auto-start >>>` 标记的启动段（PowerShell 7 和 Windows PowerShell 5.1 都会加上）：打开新的交互式 PowerShell 窗口会先显示时钟，按任意键退出后回到提示符；输入/输出被重定向的脚本环境不会触发。
+
+临时跳过自动启动：
+
+- PowerShell 7：`pwsh -NoProfile`
+- Windows PowerShell 5.1：`powershell -NoProfile`
+- 或启动前设置环境变量 `XJCLOCK_NO_AUTOSTART=1`
+
+卸载：
+
+```powershell
+.\uninstall.cmd              # 移除自动启动段、PATH 条目和安装目录
+```
+
+如果解压目录已删，重新下载解压后再运行 `.\uninstall.cmd` 即可；`.\uninstall.cmd -KeepFiles` 只移除自启和 PATH，保留程序文件。
+
+## 直接运行（不安装）
 
 在 Windows 上，`XJCLOCK.cmd` 会自动寻找 `python`（找不到就用 `py -3`）并启动 `XJCLOCK.py`。
 
@@ -67,5 +98,5 @@ python XJCLOCK.py --HELP
 - `--timezone` 和 `--title` 带空格时需要用引号括起来。
 - 不认识的时区会给出错误提示和示例。
 - 没有第三方依赖，全部逻辑都在 `XJCLOCK.py` 里。
-- 本程序不会开机自启，不写注册表、启动文件夹或计划任务；退出后没有任何后台残留。
+- 直接运行 `XJCLOCK.py` / `XJCLOCK.cmd` 不会写入任何配置；只有主动运行 `install.cmd` 才会写入用户 PATH 和 PowerShell 配置文件（`-AutoStart`），`uninstall.cmd` 可以清理。程序不设 Windows 开机启动项、计划任务，也不改系统 PATH；退出后没有任何后台残留。
 - 许可证：MIT（见 `LICENSE`）。
