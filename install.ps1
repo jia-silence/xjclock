@@ -108,13 +108,38 @@ if ($AutoStart) {
     $cmdPath = (Join-Path $InstallDir 'XJCLOCK.cmd').Replace("'", "''")
     $block = @'
 # >>> XJCLOCK auto-start >>>
-# Starts XJCLOCK when an interactive PowerShell console opens.
+# Shows XJCLOCK once on the first prompt of a new interactive PowerShell console.
+# The clock runs after the profile has finished loading, so it does not slow
+# down PowerShell startup or trigger the "profile took too long" warning.
 # Skip it for one session with: pwsh -NoProfile  (or set XJCLOCK_NO_AUTOSTART=1).
 if ($Host.Name -eq 'ConsoleHost' -and -not [Console]::IsInputRedirected -and -not [Console]::IsOutputRedirected -and -not $env:XJCLOCK_NO_AUTOSTART) {
-    $env:POWERSHELL_DISABLE_PROFILE_LOADING_DURATION = '1'
-    $__xjclock = '__CMD_PATH__'
-    if (Test-Path -LiteralPath $__xjclock) { & $__xjclock }
-    Remove-Variable __xjclock -ErrorAction SilentlyContinue
+    $__xjclockCommand = '__CMD_PATH__'
+    if (Test-Path -LiteralPath $__xjclockCommand) {
+        if (-not (Test-Path variable:global:__xjclockOriginalPrompt)) {
+            $global:__xjclockOriginalPrompt = $null
+            $__xjclockExistingPrompt = Get-Command prompt -CommandType Function -ErrorAction SilentlyContinue
+            if ($__xjclockExistingPrompt) {
+                $global:__xjclockOriginalPrompt = $__xjclockExistingPrompt.ScriptBlock
+            }
+            Remove-Variable __xjclockExistingPrompt -ErrorAction SilentlyContinue
+        }
+        $global:__xjclockCommand = $__xjclockCommand
+        $global:__xjclockPending = $true
+        function global:prompt {
+            if ($global:__xjclockPending) {
+                $global:__xjclockPending = $false
+                $__xjclockLaunch = $global:__xjclockCommand
+                if ($__xjclockLaunch -and (Test-Path -LiteralPath $__xjclockLaunch)) {
+                    & $__xjclockLaunch
+                }
+            }
+            if ($global:__xjclockOriginalPrompt) {
+                return (& $global:__xjclockOriginalPrompt)
+            }
+            return "PS $($ExecutionContext.SessionState.Path.CurrentLocation)$('>' * ($nestedPromptLevel + 1)) "
+        }
+        Remove-Variable __xjclockCommand -ErrorAction SilentlyContinue
+    }
 }
 # <<< XJCLOCK auto-start <<<
 '@

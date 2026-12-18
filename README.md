@@ -19,7 +19,7 @@
 
 - 把 `XJCLOCK.py`、`XJCLOCK.cmd` 复制到 `%LOCALAPPDATA%\Programs\XJCLOCK`；
 - 把这个目录加入**用户 PATH**（不改系统 PATH）；重开终端后，在任意目录输入 `XJCLOCK` 或 `xjclock --HELP` 都能运行；
-- 加 `-AutoStart` 时，在当前用户的 PowerShell 配置文件里写入带 `>>> XJCLOCK auto-start >>>` 标记的启动段（PowerShell 7 和 Windows PowerShell 5.1 都会加上）：打开新的交互式 PowerShell 窗口会先显示时钟，按任意键退出后回到提示符；输入/输出被重定向的脚本环境不会触发。
+- 加 `-AutoStart` 时，在当前用户的 PowerShell 配置文件里写入带 `>>> XJCLOCK auto-start >>>` 标记的启动段（PowerShell 7 和 Windows PowerShell 5.1 都会加上）：打开新的交互式 PowerShell 窗口，第一次显示提示符时会自动显示时钟，按任意键退出后回到提示符。时钟不在 profile 加载阶段运行，所以不会拖慢 PowerShell 启动，也不会出现 `Loading personal and system profiles took ... ms` 提示；输入/输出被重定向的脚本环境不会触发。
 
 临时跳过自动启动：
 
@@ -33,7 +33,13 @@
 .\uninstall.cmd              # 移除自动启动段、PATH 条目和安装目录
 ```
 
-如果解压目录已删，重新下载解压后再运行 `.\uninstall.cmd` 即可；`.\uninstall.cmd -KeepFiles` 只移除自启和 PATH，保留程序文件。
+卸载脚本会做三件事：
+
+1. 从 PowerShell 7 和 Windows PowerShell 5.1 的 profile 中删除 `>>> XJCLOCK auto-start >>>` … `<<< XJCLOCK auto-start <<<` 整段（不会动 profile 里的其他内容）；
+2. 从用户 PATH 中删除 `%LOCALAPPDATA%\Programs\XJCLOCK`；
+3. 删除 `%LOCALAPPDATA%\Programs\XJCLOCK` 安装目录。
+
+如果解压目录已删，重新下载解压后再运行 `.\uninstall.cmd` 即可；`.\uninstall.cmd -KeepFiles` 只移除自启和 PATH，保留程序文件。卸载完成后，新开一个终端让 PATH 变更生效；已经开着的 PowerShell 窗口里的 `prompt` 钩子会在关闭窗口前保留，重开即可清掉。
 
 ## 直接运行（不安装）
 
