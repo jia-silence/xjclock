@@ -111,6 +111,7 @@ if ($AutoStart) {
 # Starts XJCLOCK when an interactive PowerShell console opens.
 # Skip it for one session with: pwsh -NoProfile  (or set XJCLOCK_NO_AUTOSTART=1).
 if ($Host.Name -eq 'ConsoleHost' -and -not [Console]::IsInputRedirected -and -not [Console]::IsOutputRedirected -and -not $env:XJCLOCK_NO_AUTOSTART) {
+    $env:POWERSHELL_DISABLE_PROFILE_LOADING_DURATION = '1'
     $__xjclock = '__CMD_PATH__'
     if (Test-Path -LiteralPath $__xjclock) { & $__xjclock }
     Remove-Variable __xjclock -ErrorAction SilentlyContinue
