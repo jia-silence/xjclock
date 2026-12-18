@@ -113,8 +113,8 @@ if ($AutoStart) {
 # down PowerShell startup or trigger the "profile took too long" warning.
 # Skip it for one session with: pwsh -NoProfile  (or set XJCLOCK_NO_AUTOSTART=1).
 if ($Host.Name -eq 'ConsoleHost' -and -not [Console]::IsInputRedirected -and -not [Console]::IsOutputRedirected -and -not $env:XJCLOCK_NO_AUTOSTART) {
-    $__xjclockCommand = '__CMD_PATH__'
-    if (Test-Path -LiteralPath $__xjclockCommand) {
+    $__xjclockCmdPath = '__CMD_PATH__'
+    if (Test-Path -LiteralPath $__xjclockCmdPath) {
         if (-not (Test-Path variable:global:__xjclockOriginalPrompt)) {
             $global:__xjclockOriginalPrompt = $null
             $__xjclockExistingPrompt = Get-Command prompt -CommandType Function -ErrorAction SilentlyContinue
@@ -123,14 +123,16 @@ if ($Host.Name -eq 'ConsoleHost' -and -not [Console]::IsInputRedirected -and -no
             }
             Remove-Variable __xjclockExistingPrompt -ErrorAction SilentlyContinue
         }
-        $global:__xjclockCommand = $__xjclockCommand
+        $global:__xjclockCommand = $__xjclockCmdPath
         $global:__xjclockPending = $true
         function global:prompt {
             if ($global:__xjclockPending) {
                 $global:__xjclockPending = $false
                 $__xjclockLaunch = $global:__xjclockCommand
                 if ($__xjclockLaunch -and (Test-Path -LiteralPath $__xjclockLaunch)) {
-                    & $__xjclockLaunch
+                    # Start-Process -NoNewWindow lets XJCLOCK draw directly to this
+                    # console instead of being captured as prompt-function output.
+                    Start-Process -FilePath $__xjclockLaunch -NoNewWindow -Wait -ErrorAction SilentlyContinue
                 }
             }
             if ($global:__xjclockOriginalPrompt) {
@@ -138,7 +140,7 @@ if ($Host.Name -eq 'ConsoleHost' -and -not [Console]::IsInputRedirected -and -no
             }
             return "PS $($ExecutionContext.SessionState.Path.CurrentLocation)$('>' * ($nestedPromptLevel + 1)) "
         }
-        Remove-Variable __xjclockCommand -ErrorAction SilentlyContinue
+        Remove-Variable __xjclockCmdPath -ErrorAction SilentlyContinue
     }
 }
 # <<< XJCLOCK auto-start <<<
